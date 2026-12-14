@@ -1,6 +1,9 @@
 name: Deploy public web demo
 
 on:
+  push:
+    branches:
+      - copilot/deploy-demo
   workflow_dispatch: {}
 
 permissions:
