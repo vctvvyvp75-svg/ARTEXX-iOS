@@ -166,6 +166,15 @@ v1.0.1 起启动流程做了三处加固，**不会再卡在「ARTEXX 启动中�
 
 最常见的真实原因是**服务器地址填成了 `127.0.0.1`**——手机上的 127.0.0.1 是手机自己，要填电脑的局域网 IP（如 `http://192.168.1.10:8787`），且服务端要用 `-addr :8787` 而不是 `127.0.0.1:8787`。
 
+## Vercel 私有网页演示
+
+在 Vercel 导入此仓库，将 Root Directory 设为 `web`，并将 Production Branch 设为 `copilot/deploy-demo`。配置以下环境变量：
+
+- `NEXT_PUBLIC_MOCK=1`：启用演示数据，不连接真实后端。
+- `DEMO_PASSWORD`：设置强共享密码。不要加 `NEXT_PUBLIC_` 前缀，也不要提交到仓库。
+
+Vercel 使用 HTTPS；访问者会看到浏览器密码提示。页面、API 和静态资源均受服务端 Basic Auth 保护。演示模式缺少 `DEMO_PASSWORD` 时会返回 503。不要启用 `NEXT_EXPORT`，静态导出不会运行访问控制。
+
 ## 已知边界
 
 - 未签名 ipa 首次安装需要自签工具，免费账号 7 天需重签

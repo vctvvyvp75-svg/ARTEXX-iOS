@@ -35,6 +35,7 @@ jobs:
         working-directory: web
         env:
           NEXT_EXPORT: "1"
+          NEXT_PUBLIC_MOCK: ${{ github.ref == 'refs/heads/copilot/deploy-demo' && '1' || '' }}
         run: npm run build:static
 
       - name: Verify out/
