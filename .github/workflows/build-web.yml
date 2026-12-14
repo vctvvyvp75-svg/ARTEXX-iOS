@@ -35,6 +35,8 @@ jobs:
         working-directory: web
         env:
           NEXT_EXPORT: "1"
+          NEXT_PUBLIC_MOCK: ${{ github.ref == 'refs/heads/copilot/deploy-demo' && '1' || '' }}
+          NEXT_BASE_PATH: ${{ github.ref == 'refs/heads/copilot/deploy-demo' && '/ARTEXX-iOS' || '' }}
         run: npm run build:static
 
       - name: Verify out/
@@ -44,3 +46,41 @@ jobs:
           test -f out/index.html
           echo "static export OK — $(find out -type f | wc -l) files"
           ls out | head -20
+
+      - name: Upload demo site
+        if: github.ref == 'refs/heads/copilot/deploy-demo'
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-site
+          path: web/out
+          retention-days: 1
+
+  deploy-demo:
+    if: github.ref == 'refs/heads/copilot/deploy-demo'
+    needs: build-web
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Download demo site
+        uses: actions/download-artifact@v4
+        with:
+          name: demo-site
+          path: out
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
